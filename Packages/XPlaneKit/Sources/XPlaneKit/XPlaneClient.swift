@@ -126,7 +126,16 @@ public actor XPlaneClient {
 
     public func dataref(named name: String) async throws -> DatarefInfo {
         if let cached = datarefCache[name] { return cached }
-        guard let info = try await rest.datarefs(named: name).first(where: { $0.name == name }) else {
+        let candidates: [DatarefInfo]
+        do {
+            candidates = try await rest.datarefs(named: name)
+        } catch XPlaneError.http(status: 404, body: _) {
+            // X-Plane answers an unknown name with 404 instead of an empty list. It means "this
+            // aircraft has no such dataref" (e.g. a candidate of another ToLiss model), not a
+            // broken connection: the control is listed as unresolved and the rest subscribes.
+            throw XPlaneError.notFound(name)
+        }
+        guard let info = candidates.first(where: { $0.name == name }) else {
             throw XPlaneError.notFound(name)
         }
         datarefCache[name] = info
@@ -198,7 +207,13 @@ public actor XPlaneClient {
 
     public func command(named name: String) async throws -> CommandInfo {
         if let cached = commandCache[name] { return cached }
-        guard let info = try await rest.commands(named: name).first(where: { $0.name == name }) else {
+        let candidates: [CommandInfo]
+        do {
+            candidates = try await rest.commands(named: name)
+        } catch XPlaneError.http(status: 404, body: _) {
+            throw XPlaneError.notFound(name)   // unknown command, as for datarefs
+        }
+        guard let info = candidates.first(where: { $0.name == name }) else {
             throw XPlaneError.notFound(name)
         }
         commandCache[name] = info

@@ -19,6 +19,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - El modo demo simula 2 o 4 motores: generadores, sangrado por lados del colector y bombas hidráulicas según el avión.
 
 ### Corregido
+- Con el A340 la conexión fallaba con «HTTP 404»: un dataref que ese avión no tiene ya no tumba la conexión; se lista como no disponible y su mando se atenúa.
 - Ruedas (GAIN y TILT del radar, temperaturas, brillo, LDG ELEV): siguen al dedo sin saltar atrás, un toque a la izquierda o a la derecha las mueve un paso y las escrituras llegan en orden. GAIN del radar ya se puede girar; los mandos del WX RADAR son más grandes.
 
 ### Pendiente de verificar
